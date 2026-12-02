@@ -2291,62 +2291,61 @@ export function Conversation({
         {detail.chat.bot_id && <BotTag id={detail.chat.bot_id} />}
         {!detail.parent && detail.children.length === 0 && <StartWorkflowMenu chatID={detail.chat.id} />}
         {pane}
-        <div data-tour="pin">
-          <Menu label={t.chatActions} tip={t.chatActions} buttonClassName="icon ghost" button={<Icon name="more" />}>
-            {(close) => (
-              <>
-                <button
-                  role="menuitem"
-                  onClick={() => {
-                    close();
-                    navigator.clipboard.writeText(chatLink(detail.chat)).catch(() => undefined);
-                  }}
-                >
-                  <Icon name="link" /> {t.copyLink}
-                </button>
-                {onPin && (
-                  <button
-                    role="menuitem"
-                    aria-keyshortcuts={pinned ? unpinAriaShortcut : undefined}
-                    onClick={() => (close(), onPin())}
-                  >
-                    <Icon name="pin" /> {pinned ? `${t.unpin} (${unpinShortcut})` : t.pin}
+        {onPin && (
+          <IconButton
+            className={pinned ? "ghost pinned" : "ghost"}
+            data-tour="pin"
+            icon="pin"
+            label={pinned ? `${t.unpin} (${unpinShortcut})` : t.pin}
+            aria-keyshortcuts={pinned ? unpinAriaShortcut : undefined}
+            onClick={onPin}
+          />
+        )}
+        <Menu label={t.chatActions} tip={t.chatActions} buttonClassName="icon ghost" button={<Icon name="more" />}>
+          {(close) => (
+            <>
+              <button
+                role="menuitem"
+                onClick={() => {
+                  close();
+                  navigator.clipboard.writeText(chatLink(detail.chat)).catch(() => undefined);
+                }}
+              >
+                <Icon name="link" /> {t.copyLink}
+              </button>
+              {!pane &&
+                (split ? (
+                  <button role="menuitem" onClick={() => (close(), setSplit(""))}>
+                    <Icon name="square" /> {t.closeSplit}
                   </button>
-                )}
-                {!pane &&
-                  (split ? (
-                    <button role="menuitem" onClick={() => (close(), setSplit(""))}>
-                      <Icon name="square" /> {t.closeSplit}
+                ) : (
+                  <>
+                    <button role="menuitem" onClick={() => (close(), setSplit("row"))}>
+                      <Icon name="columns" /> {t.splitSide}
                     </button>
-                  ) : (
-                    <>
-                      <button role="menuitem" onClick={() => (close(), setSplit("row"))}>
-                        <Icon name="columns" /> {t.splitSide}
-                      </button>
-                      <button role="menuitem" onClick={() => (close(), setSplit("column"))}>
-                        <Icon name="rows" /> {t.splitStacked}
-                      </button>
-                    </>
-                  ))}
-                <button
-                  role="menuitem"
-                  onClick={() => {
-                    close(false);
-                    api
-                      .post(windowed ? "/api/windows/main" : `/api/chats/${id}/window`, windowed ? { path: `/ai/chats/${id}` } : {})
-                      .catch(setError);
-                  }}
-                >
-                  <Icon name={windowed ? "arrowLeft" : "externalLink"} /> {windowed ? t.openMain : t.openWindow}
-                </button>
-                <hr className="menu-divider" />
-                <button role="menuitem" className="danger-text" onClick={() => (close(false), remove())}>
-                  <Icon name="trash" /> {t.deleteChat}
-                </button>
-              </>
-            )}
-          </Menu>
-        </div>
+                    <button role="menuitem" onClick={() => (close(), setSplit("column"))}>
+                      <Icon name="rows" /> {t.splitStacked}
+                    </button>
+                  </>
+                ))}
+              <button
+                role="menuitem"
+                onClick={() => {
+                  close(false);
+                  api
+                    .post(windowed ? "/api/windows/main" : `/api/chats/${id}/window`, windowed ? { path: `/ai/chats/${id}` } : {})
+                    .catch(setError);
+                }}
+              >
+                <Icon name={windowed ? "arrowLeft" : "externalLink"} /> {windowed ? t.openMain : t.openWindow}
+              </button>
+              <hr className="menu-divider" />
+              <button role="menuitem" className="danger-text" onClick={() => (close(false), remove())}>
+                <Icon name="trash" /> {t.deleteChat}
+              </button>
+            </>
+          )}
+        </Menu>
         {!compact && chatLinks}
       </header>
       )}
