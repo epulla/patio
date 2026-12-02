@@ -19,7 +19,7 @@ const text = {
     empty: "No bots yet", count: (n: number) => `${n} bot${n === 1 ? "" : "s"}`, back: "Bots", gone: "This bot no longer exists.", create: "create a bot",
     name: "Name", nameTitle: "Letters, digits and _ only: it's how you @mention the bot", description: "Role", descriptionPlaceholder: "Developer: writes and tests code",
     persona: "Persona prompt", personaPlaceholder: "You are Billy, a careful developer. Keep changes small and always run the tests.",
-    color: "Color", connector: "Connector", model: "Model", effort: "Reasoning effort", loadingModels: "Loading models", noConnector: "No connector",
+    color: "Color", connector: "Connector", model: "Model", effort: "Reasoning effort", noConnector: "No connector",
     save: "Save", saved: "Saved", createBot: "Create bot", delete: (name: string) => `Delete ${name}`, confirmDelete: (name: string) => `Delete bot "${name}"?`, protected: "Martin is the built-in bot; you can edit him but not delete him.",
     training: "Training", trainingHelp: "Skills and memories only this bot (and any other bots you chose) can see. Everything else is shared by all bots.", trainingEmpty: "Nothing bot-only yet.", skill: "Skill", memory: "Memory",
     addItem: "Add a skill or memory", removeItem: (name: string) => `Remove ${name} from this bot`,
@@ -31,7 +31,7 @@ const text = {
     empty: "Aún no hay bots", count: (n: number) => `${n} bot${n === 1 ? "" : "s"}`, back: "Bots", gone: "Este bot ya no existe.", create: "crear un bot",
     name: "Nombre", nameTitle: "Solo letras, números y _: así lo mencionas con @", description: "Rol", descriptionPlaceholder: "Desarrollador: escribe y prueba código",
     persona: "Instrucciones de personalidad", personaPlaceholder: "Eres Billy, un desarrollador cuidadoso. Haz cambios pequeños y siempre ejecuta las pruebas.",
-    color: "Color", connector: "Conector", model: "Modelo", effort: "Esfuerzo de razonamiento", loadingModels: "Cargando modelos", noConnector: "Sin conector",
+    color: "Color", connector: "Conector", model: "Modelo", effort: "Esfuerzo de razonamiento", noConnector: "Sin conector",
     save: "Guardar", saved: "Guardado", createBot: "Crear bot", delete: (name: string) => `Eliminar ${name}`, confirmDelete: (name: string) => `¿Eliminar el bot "${name}"?`, protected: "Martin es el bot incluido; puedes editarlo, pero no eliminarlo.",
     training: "Entrenamiento", trainingHelp: "Habilidades y recuerdos que solo ve este bot (y los otros bots que elegiste). Todo lo demás lo comparten todos los bots.", trainingEmpty: "Aún no hay nada exclusivo de este bot.", skill: "Habilidad", memory: "Recuerdo",
     addItem: "Agregar una habilidad o recuerdo", removeItem: (name: string) => `Quitar ${name} de este bot`,
@@ -264,7 +264,7 @@ function BotEditor({
           </label>
           <div className="field">
             <span className="label-row">
-              {t.model} {modelsLoading && <span className="spinner" role="status" aria-label={t.loadingModels} />}
+              {t.model}
             </span>
             <ModelPicker models={models} value={model} loading={modelsLoading} refreshing={modelsRefreshing} onRefresh={refreshModels} pinKind={connectors?.find((c) => c.id === connectorID)?.kind} onChange={setModel} />
           </div>

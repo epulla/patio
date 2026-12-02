@@ -3,6 +3,7 @@ import { api, type Board, type McpServer, type McpServerCheck, type Monitor, typ
 import { ErrorText, navigate } from "./App";
 import { confirmDialog } from "./confirm";
 import { Icon, IconButton } from "./icons";
+import { Loading, Skeleton } from "./Skeleton";
 import Menu from "./Menu";
 import Switch from "./Switch";
 import Picker from "./Picker";
@@ -469,17 +470,23 @@ function MonitorEditor({
           </label>
           <div className="field grow">
             <span className="label-row">
-              {t.tool} {toolsLoading && <span className="spinner" role="status" aria-label={t.loadingTools} />}
+              {t.tool}
             </span>
-            <Picker
-              label={t.tool}
-              options={[
-                ...tools.map((item) => ({ id: item.name, name: item.name })),
-                ...(tool && !tools.some((item) => item.name === tool) ? [{ id: tool, name: tool }] : []),
-              ]}
-              value={tool}
-              onChange={setTool}
-            />
+            {toolsLoading ? (
+              <Loading label={t.loadingTools}>
+                <Skeleton shape="block" />
+              </Loading>
+            ) : (
+              <Picker
+                label={t.tool}
+                options={[
+                  ...tools.map((item) => ({ id: item.name, name: item.name })),
+                  ...(tool && !tools.some((item) => item.name === tool) ? [{ id: tool, name: tool }] : []),
+                ]}
+                value={tool}
+                onChange={setTool}
+              />
+            )}
           </div>
         </div>
         {tools.find((item) => item.name === tool)?.description && (

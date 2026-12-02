@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import Menu from "./Menu";
 import Markdown from "./Markdown";
 import { Icon, IconButton, type IconName } from "./icons";
+import { Loading, Skeleton } from "./Skeleton";
 import { api } from "./api";
 import { ErrorText, navigate, openLink } from "./App";
 import { lang, locale, useText } from "./i18n";
@@ -408,6 +409,21 @@ export function NotificationsPage({ refresh }: { refresh: number }) {
       </p>
       <ErrorText error={error} />
       <div className="stack notif-groups">
+        {items === undefined && !error && (
+          <Loading label={t.loading}>
+            <ul className="panel notif-page-list">
+              {Array.from({ length: 4 }, (_, index) => (
+                <li key={index} className="notif-row">
+                  <Skeleton shape="circle" width={16} height={16} />
+                  <div className="skeleton-text" style={{ flex: 1 }}>
+                    <Skeleton width={index % 2 ? "55%" : "70%"} />
+                    <Skeleton width="30%" height={10} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Loading>
+        )}
         {items?.length === 0 && <p className="panel muted notif-page-empty">{t.empty}</p>}
         {groups.map(([label, list]) => (
           <section key={label} aria-label={label}>

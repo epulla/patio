@@ -35,6 +35,7 @@ import {
 import { confirmDialog } from "./confirm";
 import Picker from "./Picker";
 import ModelPicker from "./ModelPicker";
+import { Loading, Skeleton, SkeletonFields, SkeletonText } from "./Skeleton";
 import EffortPicker from "./EffortPicker";
 import { useModels } from "./Chats";
 import { openNotificationSettings, useNotificationsBlocked } from "./Notifications";
@@ -124,7 +125,6 @@ const text = {
     connector: "Connector",
     firstConnector: "First connector",
     model: "Model",
-    loadingModels: "Loading models",
     folder: "Folder",
     scratchFolder: "Scratch folder (no files shared)",
     autoAllow: "Auto-allow file changes and commands",
@@ -251,7 +251,6 @@ const text = {
     connector: "Conector",
     firstConnector: "Primer conector",
     model: "Modelo",
-    loadingModels: "Cargando modelos",
     folder: "Carpeta",
     scratchFolder: "Carpeta temporal (sin archivos compartidos)",
     autoAllow: "Permitir cambios de archivos y comandos automáticamente",
@@ -564,7 +563,11 @@ function General() {
             <dd>{t.dedicationText}</dd>
           </dl>
         ) : (
-          !error && <p className="muted" role="status">{t.loading}</p>
+          !error && (
+          <Loading label={t.loading}>
+            <SkeletonText lines={5} />
+          </Loading>
+        )
         )}
         <ErrorText error={error} />
       </section>
@@ -991,7 +994,7 @@ export function Defaults({ foldersVersion }: { foldersVersion: number }) {
               {defaults.connector_id && (
                 <div className="field">
                   <span className="label-row">
-                    {t.model} {modelsLoading && <span className="spinner" role="status" aria-label={t.loadingModels} />}
+                    {t.model}
                   </span>
                   <ModelPicker
                     models={models}
@@ -1047,7 +1050,7 @@ export function Defaults({ foldersVersion }: { foldersVersion: number }) {
                 {defaults.title_connector_id && (
                   <div className="field">
                     <span className="label-row">
-                      {t.titleModel} {titleModels.loading && <span className="spinner" role="status" aria-label={t.loadingModels} />}
+                      {t.titleModel}
                     </span>
                     <ModelPicker
                       models={titleModels.models}
@@ -1085,7 +1088,11 @@ export function Defaults({ foldersVersion }: { foldersVersion: number }) {
             )}
           </>
         ) : (
-          !error && <p className="muted" role="status">{t.loading}</p>
+          !error && (
+          <Loading label={t.loading}>
+            <SkeletonFields count={3} />
+          </Loading>
+        )
         )}
         <ErrorText error={error} />
       </section>
@@ -1121,7 +1128,11 @@ function KeepRunning() {
       <p className="muted">{t.keepRunningHelp}</p>
       <section className="panel stack defaults-panel">
         {keep === undefined ? (
-          !error && <p className="muted" role="status">{t.loading}</p>
+          !error && (
+          <Loading label={t.loading}>
+            <Skeleton width={260} height={20} />
+          </Loading>
+        )
         ) : (
           <Switch label={t.keepRunning} checked={keep} onChange={save} />
         )}
@@ -1203,7 +1214,12 @@ export function ChatCleanup() {
             )}
           </>
         ) : (
-          !error && <p className="muted" role="status">{t.loading}</p>
+          !error && (
+          <Loading label={t.loading} className="skeleton-fields">
+            <Skeleton width={260} height={20} />
+            <Skeleton shape="block" width={120} />
+          </Loading>
+        )
         )}
         <ErrorText error={error} />
       </section>
