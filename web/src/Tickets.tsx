@@ -4,6 +4,7 @@ import { ErrorText, navigate } from "./App";
 import { Icon } from "./icons";
 import Menu from "./Menu";
 import Picker from "./Picker";
+import { Skeleton } from "./Skeleton";
 import { locale, useText } from "./i18n";
 
 const text = {
@@ -153,6 +154,20 @@ export default function Tickets({ refresh }: { refresh: number }) {
             );
           })}
         </div>
+        {loading && !results && (
+          <ul className="skeleton-area" aria-hidden="true">
+            {Array.from({ length: 6 }, (_, index) => (
+              <li key={index} className="ticket-row">
+                <Skeleton width={64} />
+                <Skeleton width={index % 2 ? "60%" : "80%"} />
+                <Skeleton width="70%" />
+                <Skeleton width="60%" />
+                <Skeleton width={70} />
+                <Skeleton width={70} />
+              </li>
+            ))}
+          </ul>
+        )}
         {results?.length === 0 && <p className="muted ticket-list-empty">{t.noMatches}</p>}
         {!!results?.length && (
           <ul aria-label={t.tickets}>

@@ -4,8 +4,8 @@ import { Skeleton } from "./Skeleton";
 import { useText } from "./i18n";
 
 const text = {
-  en: { pinned: "Pinned", loading: "loading", none: "none", modelLabel: "Model", chooseModel: "Choose a model", searchModels: "Search models", refreshModels: "Refresh models", noMatch: (query: string) => `No models match “${query}”`, unpin: "Unpin", pin: "Pin", pinTip: (unpin: boolean, shortcut: string) => `${unpin ? "Unpin" : "Pin"} (${shortcut})` },
-  es: { pinned: "Fijados", loading: "cargando", none: "ninguno", modelLabel: "Modelo", chooseModel: "Elige un modelo", searchModels: "Buscar modelos", refreshModels: "Actualizar modelos", noMatch: (query: string) => `Ningún modelo coincide con “${query}”`, unpin: "Quitar de fijados", pin: "Fijar", pinTip: (unpin: boolean, shortcut: string) => `${unpin ? "Quitar de fijados" : "Fijar"} (${shortcut})` },
+  en: { pinned: "Pinned", loading: "loading", none: "none", modelLabel: "Model", loadingModels: "Loading models…", chooseModel: "Choose a model", searchModels: "Search models", refreshModels: "Refresh models", noMatch: (query: string) => `No models match “${query}”`, unpin: "Unpin", pin: "Pin", pinTip: (unpin: boolean, shortcut: string) => `${unpin ? "Unpin" : "Pin"} (${shortcut})` },
+  es: { pinned: "Fijados", loading: "cargando", none: "ninguno", modelLabel: "Modelo", loadingModels: "Cargando modelos…", chooseModel: "Elige un modelo", searchModels: "Buscar modelos", refreshModels: "Actualizar modelos", noMatch: (query: string) => `Ningún modelo coincide con “${query}”`, unpin: "Quitar de fijados", pin: "Fijar", pinTip: (unpin: boolean, shortcut: string) => `${unpin ? "Quitar de fijados" : "Fijar"} (${shortcut})` },
 };
 
 export type ModelOption = { id: string; label: string; description?: string; efforts?: string[]; default_effort?: string };
@@ -209,6 +209,7 @@ export default function ModelPicker({
         <span className="model-trigger-label">{loading ? <Skeleton width={120} /> : current ? shortLabel(current) : t.chooseModel}</span>
         <Icon name="chevronDown" />
       </button>
+      <span className="sr-only" role="status">{loading ? t.loadingModels : ""}</span>
       {open && (
         <div
           className="model-pop"

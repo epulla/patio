@@ -252,6 +252,15 @@ function LoadMore({ onVisible }: { onVisible: () => void }) {
   return <div ref={ref} className="chat-list-end" aria-hidden="true" />;
 }
 
+function ChatRowsSkeleton() {
+  return Array.from({ length: 6 }, (_, index) => (
+    <div key={index} className="chat-link skeleton-chat-row">
+      <Skeleton width={index % 2 ? "70%" : "85%"} />
+      <Skeleton width="40%" height={10} />
+    </div>
+  ));
+}
+
 export default function Chats({
   id,
   refresh,
@@ -871,7 +880,7 @@ export default function Chats({
           </div>
         )}
         <ErrorText error={error} />
-        {listOpen && chats.length > 0 && (
+        {listOpen && (chats.length > 0 || !loaded) && (
           <div className="chat-search" role="search">
             <Icon name="search" />
             <input
@@ -880,6 +889,7 @@ export default function Chats({
               aria-label={t.searchChats(searchShortcut)}
               placeholder={t.searchChats(searchShortcut)}
               value={query}
+              disabled={!loaded}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key !== "Escape") return;
@@ -890,19 +900,9 @@ export default function Chats({
             {query && <IconButton type="button" className="ghost" icon="x" label={t.clearSearch} onClick={() => (setQuery(""), searchInput.current?.focus())} />}
           </div>
         )}
-        {listOpen && !loaded && !error && (
-          <Loading label={t.loadingChats}>
-            {Array.from({ length: 6 }, (_, index) => (
-              <div key={index} className="chat-link skeleton-chat-row">
-                <Skeleton width={index % 2 ? "70%" : "85%"} />
-                <Skeleton width="40%" height={10} />
-              </div>
-            ))}
-          </Loading>
-        )}
         {listOpen && loaded && chats.length === 0 && !error && <p className="muted">{t.noChats}</p>}
         {listOpen && search && (
-          <p className="muted chat-search-empty" role="status">
+          <p className={results ? "muted chat-search-empty" : "sr-only"} role="status">
             {!results ? t.searching : results.length === 0 ? t.noMatches(search) : ""}
           </p>
         )}
@@ -914,6 +914,17 @@ export default function Chats({
             if (event.dataTransfer.types.includes(groupDragType)) groupDropped.current = true;
           }}
         >
+          {!loaded && !error ? (
+            <Loading label={t.loadingChats}>
+              <ChatRowsSkeleton />
+            </Loading>
+          ) : (
+            search && !results && (
+              <div className="skeleton-area" aria-hidden="true">
+                <ChatRowsSkeleton />
+              </div>
+            )
+          )}
           {showGroups && !search &&
             reorder.ordered.map((group, index) => (
               <div
@@ -2186,7 +2197,11 @@ export function Conversation({
       </section>
     );
   if (!detail)
-    return (
+    return error ? (
+      <section className="chat-empty">
+        <ErrorText error={error} />
+      </section>
+    ) : (
       <Loading label={t.loadingChat} className="conversation">
         {!compact && (
           <div className="conversation-head">

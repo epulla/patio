@@ -6,13 +6,15 @@ export function Skeleton({ shape = "line", width, height, className }: { shape?:
   return <span className={`skeleton skeleton-${shape}${className ? ` ${className}` : ""}`} style={{ width, height }} aria-hidden="true" />;
 }
 
-// Wraps a skeleton layout: busy for assistive tech, with the visible text replaced by a hidden status label.
+// A hidden status announces the load; the placeholder layout itself is hidden from assistive tech.
 export function Loading({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return (
-    <div className={`skeleton-area${className ? ` ${className}` : ""}`} aria-busy="true">
+    <>
       <span className="sr-only" role="status">{label}</span>
-      {children}
-    </div>
+      <div className={`skeleton-area${className ? ` ${className}` : ""}`} aria-hidden="true">
+        {children}
+      </div>
+    </>
   );
 }
 

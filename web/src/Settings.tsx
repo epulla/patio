@@ -1266,7 +1266,7 @@ export default function Settings() {
         null,
         2,
       )
-    : t.loading;
+    : "";
 
   async function copyConfig() {
     try {
@@ -1345,9 +1345,17 @@ export default function Settings() {
               {copied ? t.copied : t.copy}
             </button>
           </div>
-          <pre className="mcp-config">
-            <code>{config}</code>
-          </pre>
+          {status ? (
+            <pre className="mcp-config">
+              <code>{config}</code>
+            </pre>
+          ) : (
+            !error && (
+              <Loading label={t.loading} className="mcp-config">
+                <SkeletonText lines={7} />
+              </Loading>
+            )
+          )}
           <ErrorText error={copyError} />
         </section>
 

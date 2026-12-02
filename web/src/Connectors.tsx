@@ -9,7 +9,6 @@ import {
 } from "./api";
 import { ErrorText, navigate } from "./App";
 import { Icon, IconButton } from "./icons";
-import { Loading, Skeleton } from "./Skeleton";
 import Picker from "./Picker";
 import History from "./History";
 import { ConnectionsHeading } from "./Connections";
@@ -571,7 +570,9 @@ function ConnectorDialog({
               <div className="field">
                 <span className="label-row">
                   <label htmlFor="local-model">{t.model}</label>
-                  {!modelsLoading && (
+                  {modelsLoading ? (
+                    <span className="spinner" role="status" aria-label={t.loadingModels} />
+                  ) : (
                     <IconButton
                       type="button"
                       className="ghost"
@@ -581,11 +582,7 @@ function ConnectorDialog({
                     />
                   )}
                 </span>
-                {modelsLoading ? (
-                  <Loading label={t.loadingModels}>
-                    <Skeleton shape="block" />
-                  </Loading>
-                ) : models ? (
+                {models ? (
                   <Picker
                     id="local-model"
                      label={t.model}
