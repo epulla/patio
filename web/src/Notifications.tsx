@@ -50,6 +50,26 @@ export function openNotificationSettings() {
 }
 
 const maxToasts = 2;
+
+// Composers report themselves so the toast stack can sit above any that run under it.
+const composers = new Set<Element>();
+const composerSizes = new ResizeObserver(placeToasts);
+addEventListener("resize", placeToasts);
+function placeToasts() {
+  const left = document.querySelector(".notif-toasts")?.getBoundingClientRect().left ?? innerWidth;
+  const tops = [...composers].map((form) => form.getBoundingClientRect()).filter((rect) => rect.width && rect.right > left).map((rect) => innerHeight - rect.top + 8);
+  document.documentElement.style.setProperty("--toast-bottom", `${Math.max(16, ...tops)}px`);
+}
+export function trackComposer(form: HTMLFormElement | null) {
+  if (!form) return;
+  composers.add(form);
+  composerSizes.observe(form);
+  return () => {
+    composers.delete(form);
+    composerSizes.unobserve(form);
+    placeToasts();
+  };
+}
 const kindIcons: Record<string, IconName> = { chat: "chat", approval: "hand", scheduled: "clock", calendar: "calendar", change: "sparkles", health: "plug", custom: "bell", monitor: "eye" };
 
 function markRead(item: Notification) {
@@ -165,29 +185,6 @@ export default function Notifications({ refresh, onScreen, onMonitorUnread }: { 
     return () => clearTimeout(timer);
   }, [hidden, toasts]);
 
-  // Sit above any composer under the stack so toasts never cover the message box; re-measured every
-  // frame while shown because composers resize, mount and dock without telling this component.
-  const stack = useRef<HTMLDivElement>(null);
-  const shown = toasts.length > 0 || hidden > 0;
-  useEffect(() => {
-    if (!shown) return;
-    let frame = 0;
-    const place = () => {
-      const element = stack.current;
-      if (element) {
-        const left = element.getBoundingClientRect().left;
-        const tops = [...document.querySelectorAll("form.composer")]
-          .map((form) => form.getBoundingClientRect())
-          .filter((rect) => rect.width && rect.right > left)
-          .map((rect) => innerHeight - rect.top + 8);
-        const bottom = `${Math.max(16, ...tops)}px`;
-        if (element.style.bottom !== bottom) element.style.bottom = bottom;
-      }
-      frame = requestAnimationFrame(place);
-    };
-    place();
-    return () => cancelAnimationFrame(frame);
-  }, [shown]);
 
   const [popoverOpen, setPopoverOpen] = useState(false);
   const fresh = useMarkSeen(list, popoverOpen, unread > 0, readAll);
@@ -260,7 +257,7 @@ export default function Notifications({ refresh, onScreen, onMonitorUnread }: { 
         )}
       </Menu>
       {createPortal(
-        <div ref={stack} className="notif-toasts" role="status">
+        <div className="notif-toasts" role="status">
           {hidden > 0 && (
             <button type="button" className="notif-toast-more" onClick={() => (setToasts({ toasts: [], hidden: 0 }), navigate("/notifications"))}>
               {t.moreToasts(hidden)}

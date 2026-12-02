@@ -44,6 +44,7 @@ import { ConnectorRequired } from "./Connectors";
 import { requestNewPinnedChat, newPinnedShortcut, addGroup, allPinnedIds, moveGroup, groupDragType, chatDragType, pinColors, pinStyle, setGroupColor, type PinColor, deleteGroup, groupOf, isUnpinKey, moveTab, stepIndex, tabMoveStep, tabStep, maxPins, moveToGroup, pin, pinNumber, pinShortcut, rememberPinnedChat, renameGroup, setActiveGroup, setGroupView, setPins, shownPin, type PinView, lastPinnedChat, maxPanes, pruneSplit, replaceLeaf, setGroupSplit, setSplitRatio, splitLeaf, splitLeaves, type SplitEdge, type SplitNode, unpin, unpinAriaShortcut, unpinShortcut, usePinGroups, usePins } from "./pins";
 import Picker from "./Picker";
 import { chatLink, mentionsBot, useMentions } from "./mentions";
+import { trackComposer } from "./Notifications";
 import { finishSend, isSending, loadDraft, onRestore, restoreDraft, saveDraft, takeDraft } from "./drafts";
 import { chatAncestors, chatTree, loadTreeOpen, saveTreeOpen } from "./chatTree";
 import Lightbox from "./Lightbox";
@@ -2539,7 +2540,7 @@ export function Conversation({
           {t.ownBotMention(botName)}
         </p>
       )}
-      <form className="composer" onSubmit={send}>
+      <form ref={trackComposer} className="composer" onSubmit={send}>
         <div className="composer-resize" {...composer.props} />
         <input
           ref={filePicker}

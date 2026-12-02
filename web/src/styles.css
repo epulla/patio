@@ -5908,7 +5908,7 @@ button.notif-row:focus-visible,
 .notif-toasts {
   position: fixed;
   right: 16px;
-  bottom: 16px;
+  bottom: var(--toast-bottom, 16px);
   z-index: 40;
   display: flex;
   flex-direction: column;
