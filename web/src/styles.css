@@ -761,7 +761,7 @@ button:disabled {
 }
 button[aria-pressed="true"] {
   background-color: color-mix(in oklch, var(--primary) 15%, transparent);
-  color: var(--primary-text);
+  color: color-mix(in oklch, var(--primary-text) 75%, var(--content));
 }
 .primary {
   color: var(--primary-text);
@@ -776,8 +776,8 @@ button[aria-pressed="true"] {
 .danger-text {
   color: var(--error-text);
 }
-.danger:hover,
-.danger-text:hover {
+.danger:hover:not(:disabled),
+.danger-text:hover:not(:disabled) {
   background: color-mix(in oklch, var(--error) 10%, transparent);
 }
 .icon {
@@ -919,12 +919,7 @@ a:has(> .svg-icon) {
   width: auto;
   height: 30px;
   padding-block: 0;
-  border-color: transparent;
-  background-color: transparent;
   font-size: 13px;
-}
-.md-heading:hover {
-  background-color: var(--base-300);
 }
 .md-sep {
   width: 1px;
@@ -3465,13 +3460,10 @@ main.chat-window .app-version {
 .menu-list button:focus-visible {
   outline: none;
 }
-.menu-list .danger-text {
-  color: var(--error);
-}
-.menu-list .danger-hover:hover,
-.menu-list .danger-hover:focus-visible {
-  color: var(--error);
-  background: color-mix(in oklch, var(--error) 12%, transparent);
+.menu-list .danger-text:is(:hover, :focus-visible),
+.menu-list .danger-hover:is(:hover, :focus-visible) {
+  color: var(--error-text);
+  background: color-mix(in oklch, var(--error) 10%, transparent);
 }
 .skill-empty {
   max-width: 640px;
