@@ -82,6 +82,8 @@ export default function TicketDetail({
   shownId.current = id;
   // Overlapping loads (live refresh, save reload) can resolve out of order; only the newest applies.
   const loadSeq = useRef(0);
+  // Ticket the form text came from; a live refresh can supersede a ticket's first load.
+  const formId = useRef<string>(undefined);
   async function load(preserveForm = false) {
     if (shownId.current !== id) return;
     const seq = ++loadSeq.current;
@@ -100,9 +102,11 @@ export default function TicketDetail({
       // Set together with its board, comments and links so a new ticket never shows the previous one's.
       setTicket(current);
       // Title and description save on blur, so keep in-progress text on live refresh.
+      const keep = preserveForm && formId.current === current.id;
+      formId.current = current.id;
       setForm((prev) => ({
-        title: preserveForm ? prev.title : current.title,
-        description: preserveForm ? prev.description : current.description,
+        title: keep ? prev.title : current.title,
+        description: keep ? prev.description : current.description,
         type: current.ticket_type_id || "",
         dueDate: current.due_date?.slice(0, 10) || "",
         status: current.status_id,
