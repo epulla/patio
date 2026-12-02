@@ -5,6 +5,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ClipboardEvent,
@@ -15,6 +16,7 @@ import {
   type ReactNode,
   type UIEvent,
 } from "react";
+import { marked } from "marked";
 import Markdown, { copyMarkdown } from "./Markdown";
 import Menu from "./Menu";
 import ModelPicker, { type ModelOption } from "./ModelPicker";
@@ -2883,7 +2885,7 @@ const Timeline = memo(function Timeline({
         detail.chat.show_thinking && <ThinkingBlock key={message.id} text={message.content} />
       ) : (
         <div key={message.id} className={`message-row ${message.role}`}>
-          <FromChat id={message.from_chat_id} title={message.from_chat_title} text={message.content}>
+          <FromChat id={message.from_chat_id} title={message.from_chat_title} text={message.content} time={message.created_at}>
             {(message.role !== "user" || message.content) && (
               <div className={`message ${message.role}${message.id.startsWith("pending-") ? " pending" : message.id.startsWith("failed-") ? " failed" : ""}`}>
                 {message.role === "assistant" || message.role === "user" ? (
@@ -2893,38 +2895,38 @@ const Timeline = memo(function Timeline({
                 )}
               </div>
             )}
-          </FromChat>
-          {message.id.startsWith("failed-") && (
-            <span className="message-failed">{t.failed}</span>
-          )}
-          {message.attachments.length > 0 && (
-            <ul className="attachments sent" aria-label={t.attachments}>
-              {message.attachments.map((attachment) => (
-                <li key={attachment.name}>
-                  <button
-                    type="button"
-                    className={attachment.kind === "image" ? "attachment image" : "attachment"}
-                    title={attachment.kind === "image" ? undefined : t.showFolder}
-                    onClick={() => (attachment.kind === "image" ? setViewing(attachment) : revealAttachment(attachment))}
-                  >
-                    {attachment.kind === "image" && <img src={attachmentURL(chatId, attachment.name)} alt="" loading="lazy" />}
-                    <AttachmentLabel attachment={attachment} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {(message.role === "assistant" || message.role === "user") && message.content ? (
-            <div className="message-meta">
-              <CopyButton text={message.content} />
-              {message.role === "assistant" && canSpeak && (
-                <SpeakButton text={message.content} shortcut={message.id === lastReply} />
-              )}
+            {message.id.startsWith("failed-") && (
+              <span className="message-failed">{t.failed}</span>
+            )}
+            {message.attachments.length > 0 && (
+              <ul className="attachments sent" aria-label={t.attachments}>
+                {message.attachments.map((attachment) => (
+                  <li key={attachment.name}>
+                    <button
+                      type="button"
+                      className={attachment.kind === "image" ? "attachment image" : "attachment"}
+                      title={attachment.kind === "image" ? undefined : t.showFolder}
+                      onClick={() => (attachment.kind === "image" ? setViewing(attachment) : revealAttachment(attachment))}
+                    >
+                      {attachment.kind === "image" && <img src={attachmentURL(chatId, attachment.name)} alt="" loading="lazy" />}
+                      <AttachmentLabel attachment={attachment} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {(message.role === "assistant" || message.role === "user") && message.content ? (
+              <div className="message-meta">
+                <CopyButton text={message.content} />
+                {message.role === "assistant" && canSpeak && (
+                  <SpeakButton text={message.content} shortcut={message.id === lastReply} />
+                )}
+                <MessageTime iso={message.created_at} />
+              </div>
+            ) : (
               <MessageTime iso={message.created_at} />
-            </div>
-          ) : (
-            <MessageTime iso={message.created_at} />
-          )}
+            )}
+          </FromChat>
         </div>
       ),
     )}
@@ -2938,50 +2940,76 @@ function ChatFrom({ id, title }: { id: string; title?: string }) {
   const t = useText(labels);
   return (
     <button type="button" className="ghost chat-from" onClick={() => openChat(id)}>
-      <Icon name="chat" /> {t.fromChat} {title || t.deletedChat}
+      <Icon name="chat" /> <span className="chat-from-title">{t.fromChat} {title || t.deletedChat}</span>
     </button>
   );
 }
 
 // Messages from other chats (handoff reports) start collapsed to one line so they don't take over the conversation.
-function FromChat({ id, title, text, children }: { id?: string | null; title?: string; text: string; children: ReactNode }) {
+function FromChat({ id, title, text, time, children }: { id?: string | null; title?: string; text: string; time: string; children: ReactNode }) {
   const t = useText(labels);
   const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const toggled = useRef(false);
+  const previewId = useId();
+  const preview = useMemo(() => (id && text ? previewLine(text) : ""), [id, text]);
+  // The toggle swaps between two buttons; keep keyboard focus on it.
+  useEffect(() => {
+    if (toggled.current) toggle.current?.focus();
+  }, [open]);
   if (!id) return children;
+  if (!text) {
+    return (
+      <>
+        <ChatFrom id={id} title={title} />
+        {children}
+      </>
+    );
+  }
+  function flip() {
+    toggled.current = true;
+    setOpen(!open);
+  }
   return (
     <>
       <div className="chat-from-head">
         <ChatFrom id={id} title={title} />
-        {text && (
-          <button
-            type="button"
-            className="ghost chat-from-toggle"
-            aria-expanded={open}
-            aria-label={open ? t.collapseMessage : t.expandMessage}
-            data-tip={open ? t.collapseMessage : t.expandMessage}
-            onClick={() => setOpen(!open)}
-          >
-            {!open && <span className="chat-from-preview">{previewLine(text)}</span>}
-            <Icon name={open ? "chevronUp" : "chevronDown"} />
-          </button>
+        {open ? (
+          <IconButton ref={toggle} icon="chevronUp" label={t.collapseMessage} className="ghost chat-from-toggle" aria-expanded onClick={flip} />
+        ) : (
+          <>
+            <button
+              ref={toggle}
+              type="button"
+              className="ghost chat-from-toggle"
+              aria-expanded={false}
+              aria-label={t.expandMessage}
+              aria-describedby={previewId}
+              data-tip={t.expandMessage}
+              onClick={flip}
+            >
+              <span id={previewId} className="chat-from-preview">{preview}</span>
+              <Icon name="chevronDown" />
+            </button>
+            <MessageTime iso={time} />
+          </>
         )}
       </div>
-      {text && (
-        <div className={`chat-from-body${open ? " open" : ""}`} inert={!open}>
-          <div>{children}</div>
-        </div>
-      )}
+      <div className={`chat-from-body${open ? " open" : ""}`} inert={!open}>
+        <div>{children}</div>
+      </div>
     </>
   );
 }
 
-function previewLine(text: string) {
-  const line = text.split("\n").find((l) => l.trim() && !l.trim().startsWith("```")) ?? "";
-  return line
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/^\s*(#+|>|[-*+]|\d+\.)\s+(\[[ xX]\]\s+)?/, "")
-    .replace(/\*\*|__|~~|`|\*/g, "")
-    .trim();
+// First readable line of the rendered Markdown, skipping code blocks.
+function previewLine(markdown: string) {
+  const html = marked.parse(markdown, { async: false, gfm: true, breaks: true });
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  doc.querySelectorAll("pre").forEach((block) => block.remove());
+  doc.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
+  doc.querySelectorAll("p, li, h1, h2, h3, h4, h5, h6, blockquote, tr").forEach((block) => block.append("\n"));
+  return (doc.body.textContent ?? "").split("\n").map((line) => line.replace(/\s+/g, " ").trim()).find(Boolean) ?? "";
 }
 
 // Formats the full input only when expanded; tool inputs can be 20k chars and chats have hundreds.

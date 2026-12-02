@@ -3857,16 +3857,37 @@ main.chat-window .app-version {
   min-width: 0;
 }
 .chat-from-head .chat-from {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 50%;
+}
+.chat-from-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.chat-from .svg-icon {
   flex-shrink: 0;
 }
 .chat-from-toggle {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  flex: 0 1 auto;
   min-width: 0;
   padding: 2px 6px;
   font-size: 12px;
   color: var(--muted);
+}
+.chat-from-toggle.icon {
+  width: 24px;
+  height: 24px;
+  justify-content: center;
+  padding: 0;
+}
+.chat-from-head .message-time {
+  flex-shrink: 0;
 }
 .chat-from-preview {
   min-width: 0;

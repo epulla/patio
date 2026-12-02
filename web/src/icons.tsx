@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, CSSProperties } from "react";
+import type { ComponentProps, CSSProperties } from "react";
 import patioMark from "./assets/patio-mark.png";
 
 // Paths from Lucide (ISC license), 24x24 stroke icons.
@@ -221,7 +221,7 @@ export function IconButton({
   tip = label,
   className = "",
   ...props
-}: { icon: IconName; label: string; tip?: string } & ButtonHTMLAttributes<HTMLButtonElement>) {
+}: { icon: IconName; label: string; tip?: string } & ComponentProps<"button">) {
   return (
     <button
       {...props}
