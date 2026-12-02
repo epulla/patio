@@ -2,11 +2,13 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 
 export default function Menu({
   label,
+  tip,
   button,
   buttonClassName,
   children,
 }: {
   label: string;
+  tip?: string;
   button: ReactNode;
   buttonClassName?: string;
   children: (close: (focusTrigger?: boolean) => void) => ReactNode;
@@ -81,6 +83,7 @@ export default function Menu({
         type="button"
         className={buttonClassName}
         aria-label={buttonClassName?.includes("icon") ? label : undefined}
+        data-tip={tip}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}

@@ -3128,10 +3128,12 @@ main.chat-window .app-version {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  flex: 1;
+  /* Zero basis: the title shrinks and truncates instead of wrapping the header's buttons. */
+  flex: 1 1 0;
   min-width: 0;
 }
 .conversation-title input {
+  text-overflow: ellipsis;
   border-color: transparent;
   background: transparent;
   padding: 0 8px;
@@ -4516,6 +4518,40 @@ main.chat-window .app-version {
   .chats:has(> .pin-tabs) > .chat-list {
     grid-row: auto;
     margin-bottom: 4px;
+  }
+  /* Collapsed, the rail stays beside the chat; tabs and chat share column 2. */
+  .chats:has(> .chat-list.collapsed) {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .chats:has(> .chat-list.collapsed):has(> .pin-tabs) {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .chats:has(> .pin-tabs) > .chat-list.collapsed {
+    grid-row: span 2;
+    margin-bottom: 0;
+  }
+  /* Expanded above the chat: New chat, collapse and search share one row, and the strip scrolls sideways. */
+  .chat-list:not(.collapsed) {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+  .chat-list:not(.collapsed) > * {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .chat-list:not(.collapsed) > .chat-list-head {
+    flex: none;
+  }
+  .chat-list:not(.collapsed) > .chat-search {
+    flex: 1 1 0;
+  }
+  .chat-list-head .primary {
+    flex: none;
+    width: 40px;
+    padding: 0;
+  }
+  .new-chat-label {
+    display: none;
   }
   .chat-list {
     gap: 6px;
