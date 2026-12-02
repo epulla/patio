@@ -50,6 +50,7 @@ export function openNotificationSettings() {
 }
 
 const maxToasts = 2;
+const toastKey = (item: Notification) => (item.link.startsWith("/tickets/") ? item.link : item.id);
 
 // Composers report themselves so the toast stack can sit above any that run under it.
 const composers = new Set<Element>();
@@ -112,7 +113,7 @@ export default function Notifications({ refresh, onScreen, onMonitorUnread }: { 
   const [list, setList] = useState<Notification[]>([]);
   const [unread, setUnread] = useState(0);
   // Only the newest maxToasts stay as toasts; older ones only count toward "+N more".
-  const [{ toasts, hidden }, setToasts] = useState<{ toasts: Notification[]; hidden: number }>({ toasts: [], hidden: 0 });
+  const [{ toasts, hidden }, setToasts] = useState<{ toasts: Notification[]; hidden: string[] }>({ toasts: [], hidden: [] });
   const seen = useRef<Set<string>>(undefined);
 
   useEffect(() => {
@@ -135,17 +136,17 @@ export default function Notifications({ refresh, onScreen, onMonitorUnread }: { 
         setList(value.notifications.filter((item) => !drop.includes(item)));
         setUnread(value.unread - drop.length);
         onMonitorUnread(value.unread_monitor);
-        if (!first && document.hasFocus()) {
-          // fresh is newest first. A newer update on the same ticket replaces its older toast.
-          const ticket = (item: Notification) => (item.link.startsWith("/tickets/") ? item.link : undefined);
-          const incoming = fresh
-            .filter((item, i) => !onScreen(item.link) && (!ticket(item) || fresh.findIndex((x) => ticket(x) === ticket(item)) === i))
-            .reverse();
+        // fresh is newest first. A newer update on the same ticket replaces its older toast, shown or collapsed.
+        const incoming = fresh
+          .filter((item, i) => !onScreen(item.link) && fresh.findIndex((x) => toastKey(x) === toastKey(item)) === i)
+          .reverse();
+        if (!first && document.hasFocus() && incoming.length)
           setToasts((current) => {
-            const all = [...current.toasts.filter((x) => !ticket(x) || !incoming.some((item) => ticket(item) === ticket(x))), ...incoming];
-            return { toasts: all.slice(-maxToasts), hidden: current.hidden + Math.max(0, all.length - maxToasts) };
+            const keys = new Set(incoming.map(toastKey));
+            const all = [...current.toasts.filter((x) => !keys.has(toastKey(x))), ...incoming];
+            const hidden = [...current.hidden.filter((key) => !keys.has(key)), ...all.slice(0, -maxToasts).map(toastKey)];
+            return { toasts: all.slice(-maxToasts), hidden };
           });
-        }
       })
       .catch(() => undefined);
   }, [refresh]);
@@ -180,10 +181,10 @@ export default function Notifications({ refresh, onScreen, onMonitorUnread }: { 
   }
 
   useEffect(() => {
-    if (!hidden) return;
-    const timer = setTimeout(() => setToasts((current) => ({ ...current, hidden: 0 })), 6000);
+    if (!hidden.length) return;
+    const timer = setTimeout(() => setToasts((current) => ({ ...current, hidden: [] })), 6000);
     return () => clearTimeout(timer);
-  }, [hidden, toasts]);
+  }, [hidden]);
 
 
   const [popoverOpen, setPopoverOpen] = useState(false);
@@ -258,9 +259,9 @@ export default function Notifications({ refresh, onScreen, onMonitorUnread }: { 
       </Menu>
       {createPortal(
         <div className="notif-toasts" role="status">
-          {hidden > 0 && (
-            <button type="button" className="notif-toast-more" onClick={() => (setToasts({ toasts: [], hidden: 0 }), navigate("/notifications"))}>
-              {t.moreToasts(hidden)}
+          {hidden.length > 0 && (
+            <button type="button" className="notif-toast-more" onClick={() => (setToasts({ toasts: [], hidden: [] }), navigate("/notifications"))}>
+              {t.moreToasts(hidden.length)}
             </button>
           )}
           {toasts.map((item) => (
