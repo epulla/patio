@@ -10,6 +10,7 @@ import {
 } from "./api";
 import { ErrorText, navigate } from "./App";
 import { Icon } from "./icons";
+import { Loading, Skeleton, SkeletonText } from "./Skeleton";
 import { lang, locale, useText } from "./i18n";
 
 const text = { en: { loading: "Loading ticket...", print: "Print", back: "Back to ticket", unknown: "Unknown", type: "Type", noType: "No type", created: "Created", updated: "Updated", statusUpdated: "Status updated", dueDate: "Due date", none: "None", description: "Description", history: "History", when: "When", who: "Who", what: "What", transitions: "Status transitions", fromTo: "From → to", never: "Never" }, es: { loading: "Cargando ticket...", print: "Imprimir", back: "Volver al ticket", unknown: "Desconocido", type: "Tipo", noType: "Sin tipo", created: "Creado", updated: "Actualizado", statusUpdated: "Estado actualizado", dueDate: "Fecha de vencimiento", none: "Ninguna", description: "Descripción", history: "Historial", when: "Cuándo", who: "Quién", what: "Qué", transitions: "Transiciones de estado", fromTo: "De → a", never: "Nunca" } };
@@ -54,11 +55,16 @@ export default function PrintTicket({
   }, [id, refresh]);
 
   if (!data) {
-    return (
-      <div className="loading print-loading">
-        {t.loading}
-        <ErrorText error={error} />
-      </div>
+    return error ? (
+      <ErrorText error={error} />
+    ) : (
+      <Loading label={t.loading} className="print-ticket">
+        <div className="skeleton-fields">
+          <Skeleton width={80} />
+          <Skeleton height={28} width="60%" />
+          <SkeletonText lines={8} />
+        </div>
+      </Loading>
     );
   }
 

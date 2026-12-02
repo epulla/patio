@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { ErrorText } from "./App";
 import { IconButton } from "./icons";
+import { Loading, SkeletonText } from "./Skeleton";
 import { useText } from "./i18n";
 import Markdown from "./Markdown";
 
@@ -29,7 +30,11 @@ export function WhatsNewDialog({ version, onClose }: { version: string; onClose:
           <IconButton type="button" className="ghost" icon="x" label={t.close} onClick={() => dialog.current?.close()} />
         </div>
         <ErrorText error={error} />
-        {release ? <Markdown text={release.notes || t.empty} /> : !error && <p className="muted">{t.loading}</p>}
+        {release ? <Markdown text={release.notes || t.empty} /> : !error && (
+            <Loading label={t.loading}>
+              <SkeletonText lines={6} />
+            </Loading>
+          )}
       </section>
     </dialog>
   );

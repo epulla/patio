@@ -3,6 +3,7 @@ import { api } from "./api";
 import { ErrorText } from "./App";
 import Switch from "./Switch";
 import { IconButton } from "./icons";
+import { Loading, SkeletonFields } from "./Skeleton";
 import { useText } from "./i18n";
 
 type TelegramSettings = { enabled: boolean; allowed_user_ids: number[]; has_token: boolean };
@@ -210,7 +211,11 @@ export default function Telegram() {
             <Switch label={t.enabled} checked={settings.enabled} onChange={(enabled) => save({ enabled })} />
           </>
         ) : (
-          !error && <p className="muted" role="status">{t.loading}</p>
+          !error && (
+            <Loading label={t.loading}>
+              <SkeletonFields count={2} />
+            </Loading>
+          )
         )}
         <ErrorText error={error} />
       </section>

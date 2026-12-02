@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { api, type BoardData, type Bot, type Chat, type ChatMessage, type Ticket } from "./api";
 import DueBadge from "./DueBadge";
+import { Loading, Skeleton } from "./Skeleton";
 import { useText } from "./i18n";
 
 export const previewRoute = /^\/(tickets|boards|ai\/chats)\/([^/]+)$/;
@@ -76,7 +77,14 @@ export default function LinkPreview({
     ...(below ? { top: anchor.bottom + 6 } : { bottom: innerHeight - anchor.top + 6 }),
   };
   let body;
-  if (preview === undefined) body = <span className="link-preview-row">{t.loading}</span>;
+  if (preview === undefined)
+    body = (
+      <Loading label={t.loading} className="skeleton-text">
+        <Skeleton width={80} height={10} />
+        <Skeleton width="85%" />
+        <Skeleton width="50%" height={10} />
+      </Loading>
+    );
   else if (preview === null) body = <span className="link-preview-row">{t.notFound}</span>;
   else if (preview.kind === "ticket") {
     const { ticket, board } = preview;

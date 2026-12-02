@@ -4,6 +4,7 @@ import { api } from "./api";
 import { ErrorText } from "./App";
 import { confirmDialog } from "./confirm";
 import { Icon, IconButton } from "./icons";
+import { Loading as LoadingArea, SkeletonText } from "./Skeleton";
 import { useText } from "./i18n";
 import Markdown from "./Markdown";
 import MarkdownEditor from "./MarkdownEditor";
@@ -386,7 +387,11 @@ export function Preview({
 function Loading({ error }: { error: unknown }) {
   const t = useText(text);
   if (error) return <ErrorText error={error} />;
-  return <p className="muted file-viewer-note">{t.loading}</p>;
+  return (
+    <LoadingArea label={t.loading}>
+      <SkeletonText lines={6} />
+    </LoadingArea>
+  );
 }
 
 function TextPreview({ url, kind, source, web, name }: { url: string; kind: string; source: boolean; web: boolean; name: string }) {
