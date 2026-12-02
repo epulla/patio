@@ -304,6 +304,14 @@ export default function Chats({
   const groupDropped = useRef(false);
   const [dropInto, setDropInto] = useState<string>();
   const [listOpen, setListOpen] = useState(() => localStorage.getItem("chat-list") !== "closed");
+  const [botColors, setBotColors] = useState<Map<string, string>>(new Map());
+  useEffect(() => {
+    if (listOpen) return;
+    api
+      .get<Bot[]>("/api/bots")
+      .then((bots) => setBotColors(new Map(bots.map((bot) => [bot.id, bot.color]))))
+      .catch(() => undefined);
+  }, [listOpen]);
   const listSplitter = useSplitter({ storageKey: "chat-list-width", defaultWidth: 220, min: 180, max: 480, side: "right", label: t.resizeList });
   const [cursor, setCursor] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -814,11 +822,13 @@ export default function Chats({
               const pinned = pinnedIds.has(chat.id);
               const scheduled = !!chat.scheduled_task_id;
               const state = status[chat.id];
+              const botColor = chat.bot_id ? botColors.get(chat.bot_id) : undefined;
               return (
                 <button
                   key={chat.id}
                   className="chat-initial"
-                  style={chatPinStyle(chat.id)}
+                  data-bot={botColor ? "" : undefined}
+                  style={{ ...chatPinStyle(chat.id), "--bot": botColor } as CSSProperties}
                   aria-label={`${chat.title}${state ? `, ${statusText[state]}` : ""}${scheduled ? `, ${t.scheduled}${chat.scheduled_late ? ` (${t.late})` : ""}` : ""}${pinned ? `, ${t.pinnedWord}` : ""}`}
                   aria-current={!showGroup && chat.id === id ? "page" : undefined}
                   onClick={() => navigate(`/ai/chats/${chat.id}`)}
@@ -830,19 +840,17 @@ export default function Chats({
                   {[...chat.title.trim()][0]?.toUpperCase() ?? "?"}
                   {(state || scheduled || pinned) && (
                     <span className="chat-badges" aria-hidden="true">
-                      {state && (
+                      {state ? (
                         <span className="dock-dot" data-state={state}>
                           <Icon name={statusIcons[state]} />
                         </span>
-                      )}
-                      {scheduled && (
-                        <span className={chat.scheduled_late ? "badge-scheduled late" : "badge-scheduled"}>
-                          <Icon name="clock" />
-                        </span>
-                      )}
-                      {pinned && (
+                      ) : pinned ? (
                         <span className="badge-pinned">
                           <Icon name="pin" />
+                        </span>
+                      ) : (
+                        <span className={chat.scheduled_late ? "badge-scheduled late" : "badge-scheduled"}>
+                          <Icon name="clock" />
                         </span>
                       )}
                     </span>

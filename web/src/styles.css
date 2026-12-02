@@ -2423,6 +2423,11 @@ main:has(> .chats) {
   background: transparent;
   font-weight: 600;
 }
+/* Bot color tells same-letter chats apart. */
+.chat-initial[data-bot] {
+  border-color: var(--bot);
+  background: color-mix(in oklch, var(--bot) 14%, transparent);
+}
 .chat-initial:hover {
   background: color-mix(in oklch, var(--primary) 12%, transparent);
 }
