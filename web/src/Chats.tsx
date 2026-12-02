@@ -16,7 +16,7 @@ import {
   type ReactNode,
   type UIEvent,
 } from "react";
-import { marked } from "marked";
+import { marked, type Token, type Tokens } from "marked";
 import Markdown, { copyMarkdown } from "./Markdown";
 import Menu from "./Menu";
 import ModelPicker, { type ModelOption } from "./ModelPicker";
@@ -3002,14 +3002,27 @@ function FromChat({ id, title, text, time, children }: { id?: string | null; tit
   );
 }
 
-// First readable line of the rendered Markdown, skipping code blocks.
+// First readable line of the Markdown as plain text, from tokens so nothing is rendered; code is the fallback.
 function previewLine(markdown: string) {
-  const html = marked.parse(markdown, { async: false, gfm: true, breaks: true });
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  doc.querySelectorAll("pre").forEach((block) => block.remove());
-  doc.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
-  doc.querySelectorAll("p, li, h1, h2, h3, h4, h5, h6, blockquote, tr").forEach((block) => block.append("\n"));
-  return (doc.body.textContent ?? "").split("\n").map((line) => line.replace(/\s+/g, " ").trim()).find(Boolean) ?? "";
+  let code = "";
+  for (const token of marked.lexer(markdown)) {
+    if (token.type === "code") code ||= firstLine(token.text);
+    else if (firstLine(plainText(token))) return firstLine(plainText(token));
+  }
+  return code;
+}
+
+function firstLine(text: string) {
+  return text.split("\n").map((line) => line.replace(/\s+/g, " ").trim()).find(Boolean) ?? "";
+}
+
+function plainText(token: Token): string {
+  if (token.type === "br") return "\n";
+  if (token.type === "html") return token.text.replace(/<[^>]*>/g, "");
+  if (token.type === "list") return (token as Tokens.List).items.map(plainText).join("\n");
+  if (token.type === "table") return (token as Tokens.Table).header.map((cell) => cell.text).join(" ");
+  if ("tokens" in token && token.tokens) return token.tokens.map(plainText).join("");
+  return "text" in token ? token.text : "";
 }
 
 // Formats the full input only when expanded; tool inputs can be 20k chars and chats have hundreds.
