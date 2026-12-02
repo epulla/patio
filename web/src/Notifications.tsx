@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Menu from "./Menu";
 import Markdown from "./Markdown";
@@ -9,8 +9,8 @@ import { lang, locale, useText } from "./i18n";
 import { isDesktop, openURL } from "./desktop";
 
 const text = {
-  en: { unread: "Unread: ", notifications: "Notifications", caughtUp: "You're all caught up.", new: "New: ", all: "See all notifications", now: "now", dismiss: "Dismiss notification", today: "Today", yesterday: "Yesterday", inbox: "Inbox", description: "Chat replies, approvals, reminders, scheduled runs, and changes Martin made. Kept for 7 days. Opening this page or the bell marks them read.", empty: "No notifications in the last 7 days.", loading: "Loading…", more: "Load more", alertsOff: "Desktop alerts are off · Open Settings" },
-  es: { unread: "Sin leer: ", notifications: "Notificaciones", caughtUp: "Estás al día.", new: "Nuevo: ", all: "Ver todas las notificaciones", now: "ahora", dismiss: "Descartar notificación", today: "Hoy", yesterday: "Ayer", inbox: "Bandeja de entrada", description: "Respuestas de chat, aprobaciones, recordatorios, tareas programadas y cambios de Martin. Se conservan durante 7 días. Al abrir esta página o la campana, se marcan como leídas.", empty: "No hay notificaciones de los últimos 7 días.", loading: "Cargando…", more: "Cargar más", alertsOff: "Las alertas de escritorio están desactivadas · Abrir Ajustes" },
+  en: { unread: "Unread: ", notifications: "Notifications", caughtUp: "You're all caught up.", new: "New: ", all: "See all notifications", now: "now", dismiss: "Dismiss notification", today: "Today", yesterday: "Yesterday", inbox: "Inbox", description: "Chat replies, approvals, reminders, scheduled runs, and changes Martin made. Kept for 7 days. Opening this page or the bell marks them read.", empty: "No notifications in the last 7 days.", loading: "Loading…", more: "Load more", alertsOff: "Desktop alerts are off · Open Settings", moreToasts: (n: number) => `+${n} more` },
+  es: { unread: "Sin leer: ", notifications: "Notificaciones", caughtUp: "Estás al día.", new: "Nuevo: ", all: "Ver todas las notificaciones", now: "ahora", dismiss: "Descartar notificación", today: "Hoy", yesterday: "Ayer", inbox: "Bandeja de entrada", description: "Respuestas de chat, aprobaciones, recordatorios, tareas programadas y cambios de Martin. Se conservan durante 7 días. Al abrir esta página o la campana, se marcan como leídas.", empty: "No hay notificaciones de los últimos 7 días.", loading: "Cargando…", more: "Cargar más", alertsOff: "Las alertas de escritorio están desactivadas · Abrir Ajustes", moreToasts: (n: number) => `+${n} más` },
 };
 
 type Notification = {
@@ -49,6 +49,7 @@ export function openNotificationSettings() {
   if (isDesktop) openURL("x-apple.systempreferences:com.apple.Notifications-Settings.extension");
 }
 
+const maxToasts = 2;
 const kindIcons: Record<string, IconName> = { chat: "chat", approval: "hand", scheduled: "clock", calendar: "calendar", change: "sparkles", health: "plug", custom: "bell", monitor: "eye" };
 
 function markRead(item: Notification) {
@@ -113,8 +114,11 @@ export default function Notifications({ refresh, onScreen, onMonitorUnread }: { 
         setList(value.notifications.filter((item) => !drop.includes(item)));
         setUnread(value.unread - drop.length);
         onMonitorUnread(value.unread_monitor);
-        if (!first && document.hasFocus())
-          setToasts((current) => [...current, ...fresh.filter((item) => !onScreen(item.link))]);
+        if (!first && document.hasFocus()) {
+          // One toast per link: a newer update on the same ticket or chat replaces the older one.
+          const incoming = fresh.filter((item, i) => !onScreen(item.link) && (!item.link || fresh.findIndex((x) => x.link === item.link) === i));
+          setToasts((current) => [...current.filter((x) => !x.link || !incoming.some((item) => item.link === x.link)), ...incoming]);
+        }
       })
       .catch(() => undefined);
   }, [refresh]);
@@ -147,6 +151,25 @@ export default function Notifications({ refresh, onScreen, onMonitorUnread }: { 
   function dismiss(id: string) {
     setToasts((current) => current.filter((x) => x.id !== id));
   }
+
+  // Toasts collapsed into "+N more" expire with the newest ones instead of surfacing later.
+  useEffect(() => {
+    if (toasts.length <= maxToasts) return;
+    const timer = setTimeout(() => setToasts((current) => current.slice(-maxToasts)), 6000);
+    return () => clearTimeout(timer);
+  }, [toasts]);
+
+  // Sit above any composer under the stack so toasts never cover the message box.
+  const stack = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!stack.current || !toasts.length) return;
+    const left = stack.current.getBoundingClientRect().left;
+    const tops = [...document.querySelectorAll("form.composer")]
+      .map((form) => form.getBoundingClientRect())
+      .filter((rect) => rect.width && rect.right > left)
+      .map((rect) => innerHeight - rect.top + 8);
+    stack.current.style.bottom = `${Math.max(16, ...tops)}px`;
+  }, [toasts]);
 
   const [popoverOpen, setPopoverOpen] = useState(false);
   const fresh = useMarkSeen(list, popoverOpen, unread > 0, readAll);
@@ -219,8 +242,13 @@ export default function Notifications({ refresh, onScreen, onMonitorUnread }: { 
         )}
       </Menu>
       {createPortal(
-        <div className="notif-toasts" role="status">
-          {toasts.map((item) => (
+        <div ref={stack} className="notif-toasts" role="status">
+          {toasts.length > maxToasts && (
+            <button type="button" className="notif-toast-more" onClick={() => (setToasts([]), navigate("/notifications"))}>
+              {t.moreToasts(toasts.length - maxToasts)}
+            </button>
+          )}
+          {toasts.slice(-maxToasts).map((item) => (
             <Toast key={item.id} item={item} onOpen={() => open(item)} onClose={() => dismiss(item.id)} />
           ))}
         </div>,

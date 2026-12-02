@@ -5917,6 +5917,17 @@ button.notif-row:focus-visible,
   overflow: hidden;
   pointer-events: auto;
 }
+.notif-toast-more {
+  align-self: flex-end;
+  height: 28px;
+  padding: 0 10px;
+  background: var(--base-100);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+  pointer-events: auto;
+}
 .notif-toast .notif-row {
   flex: 1;
   min-width: 0;
