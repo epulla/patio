@@ -3079,7 +3079,6 @@ main.chat-window .app-version {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.dock-kbd,
 .pin-kbd {
   padding: 1px 6px;
   border: 1px solid var(--border);

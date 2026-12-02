@@ -10,8 +10,8 @@ import { useText } from "./i18n";
 import { useSplitter } from "./splitter";
 
 const text = {
-  en: { pinnedChats: "Pinned chats", resizePinned: "Resize pinned chats", openChats: "Expand to Chats page", togglePinned: (shortcut: string) => `Toggle pinned chats with ${shortcut}`, closeDock: (shortcut: string) => `Close dock (${shortcut})`, emptyGroup: (name: string) => `${name} has no chats yet.` },
-  es: { pinnedChats: "Chats fijados", resizePinned: "Cambiar tamaño de chats fijados", openChats: "Expandir a la página de Chats", togglePinned: (shortcut: string) => `Alternar chats fijados con ${shortcut}`, closeDock: (shortcut: string) => `Cerrar panel (${shortcut})`, emptyGroup: (name: string) => `${name} aún no tiene chats.` },
+  en: { pinnedChats: "Pinned chats", resizePinned: "Resize pinned chats", openChats: "Expand to Chats page", closeDock: (shortcut: string) => `Close dock (${shortcut})`, emptyGroup: (name: string) => `${name} has no chats yet.` },
+  es: { pinnedChats: "Chats fijados", resizePinned: "Cambiar tamaño de chats fijados", openChats: "Expandir a la página de Chats", closeDock: (shortcut: string) => `Cerrar panel (${shortcut})`, emptyGroup: (name: string) => `${name} aún no tiene chats.` },
 };
 
 export const dockShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘J" : "Ctrl+J";
@@ -171,9 +171,6 @@ export default function ChatDock({
       <div className="splitter dock-resize" {...splitter.props} />
       <PinTabs chats={chats} status={status} current={current} onSelect={setActive} onUnpin={unpinChat}>
         <IconButton className="ghost" icon="maximize" label={t.openChats} onClick={() => navigate(current ? `/ai/chats/${current}` : "/ai/chats")} />
-        <kbd className="dock-kbd" title={t.togglePinned(dockShortcut)}>
-          {dockShortcut}
-        </kbd>
         <IconButton className="ghost" icon="chevronsRight" label={t.closeDock(dockShortcut)} onClick={onClose} />
       </PinTabs>
       {current ? (
