@@ -4215,10 +4215,13 @@ main.chat-window .app-version {
 .question-card {
   gap: 12px;
 }
+/* Clip sideways: focus outlines made it scroll a few px left whenever an input got focus. The stable
+   gutter keeps the width from jumping when the vertical scrollbar appears. */
 .conversation > .question-card {
   max-width: none;
   max-height: 50vh;
-  overflow: auto;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
 }
 .question-badge {
   margin-left: 8px;
