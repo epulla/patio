@@ -12,6 +12,7 @@
   --warning-content: oklch(18.202% 0.042 100.5);
   --error: oklch(64.84% 0.293 29.349);
   --error-content: #fff;
+  --error-text: oklch(52% 0.21 29);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 8px -2px rgb(0 0 0 / 0.08);
 }
 [data-theme="dark"] {
@@ -27,6 +28,7 @@
   --warning-content: oklch(19.106% 0.026 112.757);
   --error: oklch(68.22% 0.206 24.43);
   --error-content: oklch(13.644% 0.041 24.43);
+  --error-text: var(--error);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 10px -2px rgb(0 0 0 / 0.35);
 }
 /* Palettes also match descendants so Settings swatches can preview each one. */
@@ -733,8 +735,8 @@ button {
   justify-content: center;
   gap: 6px;
   height: 40px;
-  border: 1px solid var(--border);
-  background: var(--base-200);
+  border: 1px solid transparent;
+  background: transparent;
   color: inherit;
   border-radius: var(--radius-field);
   padding: 0 16px;
@@ -745,22 +747,24 @@ button {
     background 0.15s,
     border-color 0.15s;
 }
+/* An image layer, so buttons with their own fill (fields, chips) tint instead of turning see-through. */
 button:hover {
-  background: var(--base-300);
+  background-image: linear-gradient(
+    color-mix(in oklch, var(--content) 10%, transparent),
+    color-mix(in oklch, var(--content) 10%, transparent)
+  );
 }
 button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+  background-image: none;
 }
 button[aria-pressed="true"] {
-  background: var(--neutral);
-  color: var(--neutral-content);
-  border-color: var(--neutral);
+  background-color: color-mix(in oklch, var(--primary) 15%, transparent);
+  color: var(--primary-text);
 }
 .primary {
-  background: transparent;
-  color: var(--primary);
-  border-color: transparent;
+  color: var(--primary-text);
 }
 .primary:hover {
   background: color-mix(in oklch, var(--primary) 10%, transparent);
@@ -768,37 +772,18 @@ button[aria-pressed="true"] {
 .primary:disabled:hover {
   background: transparent;
 }
-.danger {
-  background: var(--error);
-  color: var(--error-content);
-  border-color: var(--error);
-}
-.danger:hover {
-  background: color-mix(in oklch, var(--error) 88%, black);
-}
+.danger,
 .danger-text {
-  background: transparent;
-  border-color: transparent;
-  color: var(--error);
+  color: var(--error-text);
 }
+.danger:hover,
 .danger-text:hover {
-  background: color-mix(in oklch, var(--error) 12%, transparent);
-}
-.ghost {
-  background: transparent;
-  border-color: transparent;
+  background: color-mix(in oklch, var(--error) 10%, transparent);
 }
 .icon {
   width: 40px;
   flex-shrink: 0;
   padding: 0;
-}
-.icon.danger-text {
-  background: var(--base-200);
-  border-color: color-mix(in oklch, var(--error) 35%, transparent);
-}
-.icon.danger-text:hover {
-  background: color-mix(in oklch, var(--error) 12%, var(--base-200));
 }
 .svg-icon {
   width: 18px;
@@ -951,21 +936,11 @@ a:has(> .svg-icon) {
   display: flex;
   gap: 2px;
   margin-left: auto;
-  padding: 2px;
-  border-radius: var(--radius-sm);
-  background: var(--base-300);
 }
 .md-tabs button {
   height: 26px;
   padding: 0 10px;
-  border-color: transparent;
-  background: transparent;
   font-size: 12px;
-}
-.md-tabs button[aria-pressed="true"] {
-  background: var(--base-100);
-  color: var(--content);
-  border-color: var(--border);
 }
 .md-editor textarea,
 .md-preview {
@@ -1430,11 +1405,15 @@ a:has(> .svg-icon) {
 .type-none::before {
   background: transparent;
 }
+.picker-trigger,
+.model-trigger {
+  border-color: var(--border);
+  background-color: var(--base-100);
+}
 .picker-trigger {
   justify-content: space-between;
   width: 100%;
   padding: 0 10px 0 12px;
-  background: var(--base-100);
   font-weight: 400;
 }
 .picker {
@@ -1954,18 +1933,7 @@ button.ticket-link-item svg {
 }
 .join {
   display: flex;
-}
-.join button {
-  border-radius: 0;
-}
-.join button + button {
-  margin-left: -1px;
-}
-.join button:first-child {
-  border-radius: var(--radius-field) 0 0 var(--radius-field);
-}
-.join button:last-child {
-  border-radius: 0 var(--radius-field) var(--radius-field) 0;
+  gap: 2px;
 }
 .calendar-grid {
   display: grid;
@@ -2985,6 +2953,7 @@ main.chat-window .app-version {
 .pin-tab-button[aria-pressed="true"],
 .pin-tab-close.icon:hover {
   background: transparent;
+  color: inherit;
 }
 .pin-tab-close.icon:hover {
   color: var(--content);
@@ -3643,15 +3612,13 @@ main.chat-window .app-version {
   gap: 6px;
   height: 40px;
   padding: 0 16px;
-  border: 1px solid var(--border);
   border-radius: var(--radius-field);
-  background: var(--base-200);
   color: inherit;
   font-weight: 600;
   text-decoration: none;
 }
 .button-link:hover {
-  background: var(--base-300);
+  background: color-mix(in oklch, var(--content) 10%, transparent);
 }
 @media (max-width: 900px) {
   .skill-body {
@@ -4472,7 +4439,6 @@ main.chat-window .app-version {
   width: 100%;
   max-width: 260px;
   padding: 0 10px 0 12px;
-  background: var(--base-100);
   font-weight: 400;
 }
 .model-trigger-label {
