@@ -3216,6 +3216,17 @@ main.chat-window .app-version {
 .bot-tag {
   gap: 6px;
   white-space: nowrap;
+  min-width: 0;
+}
+.bot-tag > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Title and bot shrink before the header's buttons wrap. */
+.conversation-head > .bot-tag {
+  flex: 0 1 auto;
+  max-width: 40%;
 }
 .skill-bots {
   display: flex;
@@ -4545,10 +4556,17 @@ main.chat-window .app-version {
   .chat-list:not(.collapsed) > .chat-search {
     flex: 1 1 0;
   }
+  /* Icon-only there, so it takes the ghost look of the buttons beside it. */
   .chat-list-head .primary {
     flex: none;
     width: 40px;
     padding: 0;
+    background: transparent;
+    border-color: transparent;
+    color: var(--primary);
+  }
+  .chat-list-head .primary:hover {
+    background: var(--base-300);
   }
   .new-chat-label {
     display: none;

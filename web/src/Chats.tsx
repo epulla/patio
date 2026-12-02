@@ -2340,7 +2340,7 @@ export function Conversation({
                 <Icon name={windowed ? "arrowLeft" : "externalLink"} /> {windowed ? t.openMain : t.openWindow}
               </button>
               <hr className="menu-divider" />
-              <button role="menuitem" className="danger-text" onClick={() => (close(false), remove())}>
+              <button role="menuitem" className="danger-text" onClick={() => (close(), remove())}>
                 <Icon name="trash" /> {t.deleteChat}
               </button>
             </>
@@ -2743,7 +2743,7 @@ function BotTag({ id }: { id: string }) {
   return (
     <button type="button" className="ghost bot-tag" onClick={() => navigate(`/ai/bots/${bot.id}`)}>
       <span className="bot-dot" style={{ background: bot.color || "var(--muted)" }} aria-hidden="true" />
-      {bot.name}
+      <span>{bot.name}</span>
     </button>
   );
 }
