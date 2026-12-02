@@ -23,6 +23,7 @@ import Markdown from "./Markdown";
 import MarkdownEditor from "./MarkdownEditor";
 import Picker from "./Picker";
 import { pin } from "./pins";
+import { Loading, Skeleton, SkeletonFields } from "./Skeleton";
 import { confirmDialog } from "./confirm";
 import { formatBytes } from "./Settings";
 import { commentDraftKey, ticketAttachmentURL, type TicketAttachment } from "./attachments";
@@ -190,11 +191,27 @@ export default function TicketDetail({
     }
   }
   if (!ticket)
-    return (
-      <div className="loading">
-        {t.loading}
-        <ErrorText error={error} />
-      </div>
+    return error ? (
+      <ErrorText error={error} />
+    ) : (
+      <Loading label={t.loading} className="ticket-page">
+        <Skeleton width={120} />
+        <section className="panel ticket-shell">
+          <Skeleton width={80} />
+          <div className="ticket-layout">
+            <div className="ticket-main">
+              <Skeleton height={34} width="60%" />
+              <div className="skeleton-field">
+                <Skeleton width={90} />
+                <Skeleton shape="block" height={220} />
+              </div>
+            </div>
+            <div className="ticket-side">
+              <SkeletonFields count={3} />
+            </div>
+          </div>
+        </section>
+      </Loading>
     );
   const tabs = [
     ["comments", t.comments],

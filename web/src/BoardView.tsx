@@ -9,6 +9,7 @@ import {
 import DueBadge, { DueDateInput } from "./DueBadge";
 import MarkdownEditor, { type PendingFiles, uploadPendingFiles } from "./MarkdownEditor";
 import Picker from "./Picker";
+import { Loading, Skeleton, SkeletonFields } from "./Skeleton";
 import {
   api,
   type BoardData,
@@ -104,13 +105,7 @@ export default function BoardView({
     );
   }
 
-  if (!data)
-    return (
-      <div className="loading">
-        {t.loading}
-        <ErrorText error={error} />
-      </div>
-    );
+  if (!data) return error ? <ErrorText error={error} /> : <BoardSkeleton label={t.loading} />;
   return (
     <div className="stack">
       <div className="page-heading">
@@ -161,6 +156,39 @@ export default function BoardView({
         />
       )}
     </div>
+  );
+}
+
+const skeletonColumns = [3, 2, 4, 1];
+
+function BoardSkeleton({ label }: { label: string }) {
+  return (
+    <Loading label={label} className="stack">
+      <div className="page-heading">
+        <div className="skeleton-text">
+          <Skeleton width={70} />
+          <Skeleton height={32} width={240} />
+        </div>
+      </div>
+      <div className="kanban">
+        {skeletonColumns.map((cards, column) => (
+          <div key={column} className="column">
+            <div className="column-head">
+              <Skeleton width={110} />
+            </div>
+            <div className="cards">
+              {Array.from({ length: cards }, (_, card) => (
+                <div key={card} className="ticket-card">
+                  <Skeleton />
+                  <Skeleton width="70%" />
+                  <Skeleton width={64} height={10} />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </Loading>
   );
 }
 
@@ -1016,11 +1044,16 @@ export function NewTicketPage({ boardId }: { boardId: string }) {
   }, [boardId]);
   const back = () => navigate(`/boards/${boardId}`);
   if (!data)
-    return (
-      <div className="loading">
-        {t.loading}
-        <ErrorText error={error} />
-      </div>
+    return error ? (
+      <ErrorText error={error} />
+    ) : (
+      <Loading label={t.loading} className="stack">
+        <Skeleton width={120} />
+        <div className="panel ticket-form">
+          <Skeleton height={24} width={200} />
+          <SkeletonFields count={3} />
+        </div>
+      </Loading>
     );
   return (
     <div className="stack">

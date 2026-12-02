@@ -890,14 +890,6 @@ a:has(> .svg-icon) {
   overflow-y: auto;
   box-shadow: 0 20px 50px rgb(0 0 0 / 0.3);
 }
-.loading {
-  text-align: center;
-  padding: 100px;
-  color: var(--muted);
-}
-.print-loading {
-  padding: 48px 24px;
-}
 .search {
   min-width: 240px;
 }
@@ -3706,6 +3698,73 @@ main.chat-window .app-version {
   .spinner {
     animation-duration: 2.4s;
   }
+}
+
+/* Skeletons: tinted from --content so they read on any surface and theme. */
+.skeleton-area {
+  pointer-events: none;
+  user-select: none;
+}
+.skeleton {
+  --skeleton: color-mix(in oklch, var(--content) 8%, transparent);
+  --skeleton-shine: color-mix(in oklch, var(--content) 15%, transparent);
+  display: block;
+  flex: none;
+  max-width: 100%;
+  background: linear-gradient(90deg, var(--skeleton) 35%, var(--skeleton-shine) 50%, var(--skeleton) 65%) 0 0 / 300% 100%;
+  animation: skeleton-shine 1.6s linear infinite;
+}
+@keyframes skeleton-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background: var(--skeleton);
+  }
+}
+.skeleton-line {
+  height: 12px;
+  border-radius: 4px;
+}
+.skeleton-block {
+  height: 40px;
+  border-radius: var(--radius-field);
+}
+.skeleton-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+.skeleton-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.skeleton-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.skeleton-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.skeleton-message.assistant {
+  width: min(560px, 100%);
+}
+.skeleton-composer {
+  border-radius: var(--radius-box);
+}
+.skeleton-chat-row {
+  display: flex;
+  gap: 6px;
 }
 .folder-chip {
   height: auto;
