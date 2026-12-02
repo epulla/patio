@@ -157,13 +157,15 @@ export default function Tickets({ refresh }: { refresh: number }) {
         {loading && !results && (
           <ul className="skeleton-area" aria-hidden="true">
             {Array.from({ length: 6 }, (_, index) => (
-              <li key={index} className="ticket-row">
-                <Skeleton width={64} />
-                <Skeleton width={index % 2 ? "60%" : "80%"} />
-                <Skeleton width="70%" />
-                <Skeleton width="60%" />
-                <Skeleton width={70} />
-                <Skeleton width={70} />
+              <li key={index}>
+                <div className="ticket-row">
+                  <span className="ticket-row-code"><Skeleton width={56} /></span>
+                  <span className="ticket-row-title"><Skeleton width={index % 2 ? "60%" : "80%"} /></span>
+                  <span><Skeleton width={72} /></span>
+                  <span><Skeleton width={56} /></span>
+                  <span><Skeleton width={70} /></span>
+                  <span><Skeleton width={70} /></span>
+                </div>
               </li>
             ))}
           </ul>

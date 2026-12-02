@@ -329,7 +329,7 @@ export default function Chats({
   const [cursor, setCursor] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   // Tagged with their query so a background refresh updates them in place instead of flashing "Searching…".
-  const [found, setFound] = useState<{ query: string; chats: Chat[] }>();
+  const [found, setFound] = useState<{ query: string; chats?: Chat[] }>();
   const searchInput = useRef<HTMLInputElement>(null);
   const loadedCount = useRef(0);
   const generation = useRef(0);
@@ -416,7 +416,11 @@ export default function Chats({
       api
         .get<ChatPage>(`/api/chats?limit=200&q=${encodeURIComponent(search)}`)
         .then((page) => !stale && setFound({ query: search, chats: page.chats }))
-        .catch((reason) => !stale && setError(reason));
+        .catch((reason) => {
+          if (stale) return;
+          setFound({ query: search });
+          setError(reason);
+        });
     }, 200);
     return () => {
       stale = true;
@@ -437,7 +441,9 @@ export default function Chats({
     addEventListener("keydown", onKeyDown);
     return () => removeEventListener("keydown", onKeyDown);
   }, [windowed]);
-  const results = found?.query === search ? found.chats : undefined;
+  // Settled once the current search answers or fails; a failed one has no results.
+  const settled = found?.query === search;
+  const results = settled ? found.chats : undefined;
   const listed = search ? (results ?? []) : chats;
 
   // Opening a chat pinned in another group switches to that group, so its grid shows.
@@ -902,8 +908,8 @@ export default function Chats({
         )}
         {listOpen && loaded && chats.length === 0 && !error && <p className="muted">{t.noChats}</p>}
         {listOpen && search && (
-          <p className={results ? "muted chat-search-empty" : "sr-only"} role="status">
-            {!results ? t.searching : results.length === 0 ? t.noMatches(search) : ""}
+          <p className={settled ? "muted chat-search-empty" : "sr-only"} role="status">
+            {!settled ? t.searching : results?.length === 0 ? t.noMatches(search) : ""}
           </p>
         )}
         {listOpen && (
@@ -919,7 +925,7 @@ export default function Chats({
               <ChatRowsSkeleton />
             </Loading>
           ) : (
-            search && !results && (
+            search && !settled && (
               <div className="skeleton-area" aria-hidden="true">
                 <ChatRowsSkeleton />
               </div>

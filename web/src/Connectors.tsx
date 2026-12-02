@@ -570,17 +570,10 @@ function ConnectorDialog({
               <div className="field">
                 <span className="label-row">
                   <label htmlFor="local-model">{t.model}</label>
-                  {modelsLoading ? (
-                    <span className="spinner" role="status" aria-label={t.loadingModels} />
-                  ) : (
-                    <IconButton
-                      type="button"
-                      className="ghost"
-                      icon="refresh"
-                      label={t.reloadModels}
-                      onClick={loadModels}
-                    />
-                  )}
+                  <button type="button" className="icon ghost" aria-label={t.reloadModels} data-tip={t.reloadModels} onClick={loadModels}>
+                    {modelsLoading ? <span className="spinner" aria-hidden="true" /> : <Icon name="refresh" />}
+                  </button>
+                  <span className="sr-only" role="status">{modelsLoading ? t.loadingModels : ""}</span>
                 </span>
                 {models ? (
                   <Picker
