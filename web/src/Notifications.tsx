@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Menu from "./Menu";
 import Markdown from "./Markdown";
@@ -91,7 +91,8 @@ export default function Notifications({ refresh, onScreen, onMonitorUnread }: { 
   const t = useText(text);
   const [list, setList] = useState<Notification[]>([]);
   const [unread, setUnread] = useState(0);
-  const [toasts, setToasts] = useState<Notification[]>([]);
+  // Only the newest maxToasts stay as toasts; older ones only count toward "+N more".
+  const [{ toasts, hidden }, setToasts] = useState<{ toasts: Notification[]; hidden: number }>({ toasts: [], hidden: 0 });
   const seen = useRef<Set<string>>(undefined);
 
   useEffect(() => {
@@ -115,9 +116,15 @@ export default function Notifications({ refresh, onScreen, onMonitorUnread }: { 
         setUnread(value.unread - drop.length);
         onMonitorUnread(value.unread_monitor);
         if (!first && document.hasFocus()) {
-          // One toast per link: a newer update on the same ticket or chat replaces the older one.
-          const incoming = fresh.filter((item, i) => !onScreen(item.link) && (!item.link || fresh.findIndex((x) => x.link === item.link) === i));
-          setToasts((current) => [...current.filter((x) => !x.link || !incoming.some((item) => item.link === x.link)), ...incoming]);
+          // fresh is newest first. A newer update on the same ticket replaces its older toast.
+          const ticket = (item: Notification) => (item.link.startsWith("/tickets/") ? item.link : undefined);
+          const incoming = fresh
+            .filter((item, i) => !onScreen(item.link) && (!ticket(item) || fresh.findIndex((x) => ticket(x) === ticket(item)) === i))
+            .reverse();
+          setToasts((current) => {
+            const all = [...current.toasts.filter((x) => !ticket(x) || !incoming.some((item) => ticket(item) === ticket(x))), ...incoming];
+            return { toasts: all.slice(-maxToasts), hidden: current.hidden + Math.max(0, all.length - maxToasts) };
+          });
         }
       })
       .catch(() => undefined);
@@ -149,27 +156,38 @@ export default function Notifications({ refresh, onScreen, onMonitorUnread }: { 
   }
 
   function dismiss(id: string) {
-    setToasts((current) => current.filter((x) => x.id !== id));
+    setToasts((current) => ({ ...current, toasts: current.toasts.filter((x) => x.id !== id) }));
   }
 
-  // Toasts collapsed into "+N more" expire with the newest ones instead of surfacing later.
   useEffect(() => {
-    if (toasts.length <= maxToasts) return;
-    const timer = setTimeout(() => setToasts((current) => current.slice(-maxToasts)), 6000);
+    if (!hidden) return;
+    const timer = setTimeout(() => setToasts((current) => ({ ...current, hidden: 0 })), 6000);
     return () => clearTimeout(timer);
-  }, [toasts]);
+  }, [hidden, toasts]);
 
-  // Sit above any composer under the stack so toasts never cover the message box.
+  // Sit above any composer under the stack so toasts never cover the message box; re-measured every
+  // frame while shown because composers resize, mount and dock without telling this component.
   const stack = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (!stack.current || !toasts.length) return;
-    const left = stack.current.getBoundingClientRect().left;
-    const tops = [...document.querySelectorAll("form.composer")]
-      .map((form) => form.getBoundingClientRect())
-      .filter((rect) => rect.width && rect.right > left)
-      .map((rect) => innerHeight - rect.top + 8);
-    stack.current.style.bottom = `${Math.max(16, ...tops)}px`;
-  }, [toasts]);
+  const shown = toasts.length > 0 || hidden > 0;
+  useEffect(() => {
+    if (!shown) return;
+    let frame = 0;
+    const place = () => {
+      const element = stack.current;
+      if (element) {
+        const left = element.getBoundingClientRect().left;
+        const tops = [...document.querySelectorAll("form.composer")]
+          .map((form) => form.getBoundingClientRect())
+          .filter((rect) => rect.width && rect.right > left)
+          .map((rect) => innerHeight - rect.top + 8);
+        const bottom = `${Math.max(16, ...tops)}px`;
+        if (element.style.bottom !== bottom) element.style.bottom = bottom;
+      }
+      frame = requestAnimationFrame(place);
+    };
+    place();
+    return () => cancelAnimationFrame(frame);
+  }, [shown]);
 
   const [popoverOpen, setPopoverOpen] = useState(false);
   const fresh = useMarkSeen(list, popoverOpen, unread > 0, readAll);
@@ -243,12 +261,12 @@ export default function Notifications({ refresh, onScreen, onMonitorUnread }: { 
       </Menu>
       {createPortal(
         <div ref={stack} className="notif-toasts" role="status">
-          {toasts.length > maxToasts && (
-            <button type="button" className="notif-toast-more" onClick={() => (setToasts([]), navigate("/notifications"))}>
-              {t.moreToasts(toasts.length - maxToasts)}
+          {hidden > 0 && (
+            <button type="button" className="notif-toast-more" onClick={() => (setToasts({ toasts: [], hidden: 0 }), navigate("/notifications"))}>
+              {t.moreToasts(hidden)}
             </button>
           )}
-          {toasts.slice(-maxToasts).map((item) => (
+          {toasts.map((item) => (
             <Toast key={item.id} item={item} onOpen={() => open(item)} onClose={() => dismiss(item.id)} />
           ))}
         </div>,
