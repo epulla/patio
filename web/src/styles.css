@@ -758,12 +758,15 @@ button[aria-pressed="true"] {
   border-color: var(--neutral);
 }
 .primary {
-  background: var(--primary);
-  color: var(--primary-content);
-  border-color: var(--primary);
+  background: transparent;
+  color: var(--primary);
+  border-color: transparent;
 }
 .primary:hover {
-  background: color-mix(in oklch, var(--primary) 88%, black);
+  background: color-mix(in oklch, var(--primary) 10%, transparent);
+}
+.primary:disabled:hover {
+  background: transparent;
 }
 .danger {
   background: var(--error);
@@ -2275,10 +2278,6 @@ button.ticket-link-item svg {
 }
 .chat-list-head .new-chat {
   flex: 1;
-  color: var(--primary);
-}
-.chat-list-head .new-chat:hover {
-  background: color-mix(in oklch, var(--primary) 12%, transparent);
 }
 .chat-list.collapsed {
   align-items: center;
@@ -4427,12 +4426,6 @@ main.chat-window .app-version {
 }
 .composer-model .picker-trigger {
   max-width: 130px;
-}
-/* Solid pink is only for a Send that can fire. */
-.composer-send .primary:disabled {
-  background: transparent;
-  border-color: var(--border);
-  color: var(--content);
 }
 /* The effort picker and Send sit at the right edge; anchor their tooltips right so they stay on screen. */
 .effort-tip[data-tip]::after,
