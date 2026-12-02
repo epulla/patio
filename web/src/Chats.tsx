@@ -2348,7 +2348,7 @@ export function Conversation({
                 <Icon name={windowed ? "arrowLeft" : "externalLink"} /> {windowed ? t.openMain : t.openWindow}
               </button>
               <hr className="menu-divider" />
-              <button role="menuitem" className="danger-text" onClick={() => (close(), remove())}>
+              <button role="menuitem" className="danger-hover" onClick={() => (close(), remove())}>
                 <Icon name="trash" /> {t.deleteChat}
               </button>
             </>
@@ -2554,6 +2554,9 @@ export function Conversation({
         <label className="sr-only" htmlFor={`${uid}-input`}>
           {t.message}
         </label>
+        <span className="sr-only" id={`${uid}-send-hint`}>
+          {t.sendHint}
+        </span>
         <textarea
           ref={input}
           id={`${uid}-input`}
@@ -2564,6 +2567,7 @@ export function Conversation({
           }
           disabled={!connector}
           readOnly={!draftLoaded}
+          aria-describedby={`${uid}-send-hint`}
           value={text}
           onChange={(event) => changeText(event.target.value)}
           onSelect={() => void mentions.update()}

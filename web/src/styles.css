@@ -3508,6 +3508,11 @@ main.chat-window .app-version {
 .menu-list .danger-text {
   color: var(--error);
 }
+.menu-list .danger-hover:hover,
+.menu-list .danger-hover:focus-visible {
+  color: var(--error);
+  background: color-mix(in oklch, var(--error) 12%, transparent);
+}
 .skill-empty {
   max-width: 640px;
   width: 100%;
@@ -4294,6 +4299,12 @@ main.chat-window .app-version {
 }
 .composer-model .picker-trigger {
   max-width: 130px;
+}
+/* Solid pink is only for a Send that can fire. */
+.composer-send .primary:disabled {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--content);
 }
 /* The effort picker and Send sit at the right edge; anchor their tooltips right so they stay on screen. */
 .effort-tip[data-tip]::after,
