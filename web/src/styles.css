@@ -4296,8 +4296,9 @@ main.chat-window .app-version {
 .composer-model .picker-trigger {
   max-width: 130px;
 }
-/* The effort picker sits next to Send; anchor its tooltip to the right so it stays on screen. */
-.effort-tip[data-tip]::after {
+/* The effort picker and Send sit at the right edge; anchor their tooltips right so they stay on screen. */
+.effort-tip[data-tip]::after,
+.send-tip[data-tip]::after {
   left: auto;
   right: 0;
   transform: none;
@@ -4306,6 +4307,9 @@ main.chat-window .app-version {
    model picker while a reply runs (it is disabled then anyway); wrap only as a last resort. */
 @container (max-width: 640px) {
   .composer-actions:has(.composer-send .spinner) .composer-model {
+    display: none;
+  }
+  .composer-model > .muted {
     display: none;
   }
 }
