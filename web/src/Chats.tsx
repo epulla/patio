@@ -733,7 +733,7 @@ export default function Chats({
         <div className="chat-list-head">
           {listOpen && (connectors.length > 0 || !loaded) && (
             <button
-              className="primary"
+              className="ghost new-chat"
               data-tip={`${t.newChat} (${newChatShortcut})`}
               aria-keyshortcuts={newChatAriaShortcut}
               aria-label={t.newChat}

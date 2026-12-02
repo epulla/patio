@@ -2281,8 +2281,12 @@ button.ticket-link-item svg {
   display: flex;
   gap: 8px;
 }
-.chat-list-head .primary {
+.chat-list-head .new-chat {
   flex: 1;
+  color: var(--primary);
+}
+.chat-list-head .new-chat:hover {
+  background: color-mix(in oklch, var(--primary) 12%, transparent);
 }
 .chat-list.collapsed {
   align-items: center;
@@ -4556,17 +4560,10 @@ main.chat-window .app-version {
   .chat-list:not(.collapsed) > .chat-search {
     flex: 1 1 0;
   }
-  /* Icon-only there, so it takes the ghost look of the buttons beside it. */
-  .chat-list-head .primary {
+  .chat-list-head .new-chat {
     flex: none;
     width: 40px;
     padding: 0;
-    background: transparent;
-    border-color: transparent;
-    color: var(--primary);
-  }
-  .chat-list-head .primary:hover {
-    background: var(--base-300);
   }
   .new-chat-label {
     display: none;
